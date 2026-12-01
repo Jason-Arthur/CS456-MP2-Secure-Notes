@@ -3,24 +3,22 @@
 A small private-notes web app that demonstrates the **Secure Session Management** tactic. Server-side sessions link authentication (login) to authorization (who may read, change or delete which notes).
 
 - **URL:** http://localhost:8000
-- **Spec document:** [docs/SPECIFICATION.md](docs/SPECIFICATION.md) (PDF: `docs/specification.pdf`)
-- **Team:** [TEAM NAME] – [First Last], [First Last], [First Last], [First Last]
-
-> Sections marked **TODO (owner)** are filled in by that teammate as their part lands.
+- **Spec document:** [docs/SPECIFICATION.md](docs/SPECIFICATION.md)
+- **Team:** Secure Notes – Jason Arthur, Kjell Falk, Soumyabrata Ghosh, Myla Vencill
 
 ## Test accounts
 
 | Username | Password | Role |
 | --- | --- | --- |
-| `user1` | TODO (B) | standard user |
-| `user2` | TODO (B) | standard user |
-| `admin` | TODO (B) | administrator |
+| `user1` | TODO | standard user |
+| `user2` | TODO | standard user |
+| `admin` | TODO | administrator |
 
 Anyone who has not logged in is an anonymous visitor.
 
 ## Run it
 
-**TODO (D):** exact commands for each option, tested from a fresh clone.
+**TODO:** exact commands for each option, tested from a fresh clone.
 
 ### Option A: Docker (any OS, including Apple Silicon)
 
@@ -44,7 +42,7 @@ Each option should install dependencies, create and seed the database on first r
 
 ## Roles and routes
 
-**TODO (C):** confirm the final routes and status codes.
+**TODO:** confirm the final routes and status codes.
 
 | Route | Method | Anonymous | Standard user | Admin |
 | --- | --- | --- | --- | --- |
@@ -60,11 +58,11 @@ Each option should install dependencies, create and seed the database on first r
 
 ## How sessions work
 
-**TODO (B):** describe the session token, where session state is stored, cookie flags, regeneration at login, logout and the timeouts (15 min idle, 8 h absolute).
+**TODO:** describe the session token, where session state is stored, cookie flags, regeneration at login, logout and the timeouts (15 min idle, 8 h absolute).
 
 ## Security requirements → code
 
-**TODO (A, after B/C/D finish):** fill in the real file and function names.
+**TODO:** fill in the real file and function names.
 
 | ID | Requirement (short) | Where it is enforced |
 | --- | --- | --- |
@@ -79,4 +77,4 @@ Each option should install dependencies, create and seed the database on first r
 
 ## Tests
 
-**TODO (D):** how to run the security tests and what they cover.
+**TODO:** how to run the security tests and what they cover.
