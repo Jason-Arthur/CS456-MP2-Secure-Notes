@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Team name | [TEAM NAME] |
-| Members | [First Last], [First Last], [First Last], [First Last] |
+| Members | Jason Arthur, Kjell Falk, Soumyabrata Ghosh, Myla Vencill |
 | GitHub repository | https://github.com/Jason-Arthur/CS456-MP2-Secure-Notes |
 | Local URL | http://localhost:8000 |
 | Test accounts | `user1`, `user2` (standard users); `admin` (administrator) |
@@ -57,25 +57,17 @@ A session token that was valid earlier must stop working once the user logs out 
 
 Each requirement is atomic and has a pass/fail test. **Owner** is the teammate responsible for implementing it (see the team split). **Enforced in** names the planned component; replace it with real file and function names once the code exists.
 
-| ID | Requirement | From | Owner | Enforced in (planned) | Test |
+| ID | Requirement | From | Enforced in (planned) | Test |
 | --- | --- | --- | --- | --- | --- |
-| SR-1 | The system shall generate every session ID with a cryptographically secure random generator, with at least 128 bits of entropy. | QAS 1 | B | Session store: ID generator (e.g., `secrets.token_urlsafe(32)`) | Collect 200+ IDs; confirm 0 duplicates and at least 32 random bytes each |
-| SR-2 | On successful login, the system shall delete the pre-login session and issue a new session ID. | QAS 1 | B | Login handler: regenerate the session before storing the user ID | Set a cookie before login, log in, confirm the ID changed and the old ID gets 401 |
-| SR-3 | The session cookie shall be set with HttpOnly and SameSite=Strict, and the session ID shall never appear in a URL. | QAS 1 | B | Session cookie configuration | Check the Set-Cookie header; confirm `document.cookie` cannot read it; check no URL contains the ID |
-| SR-4 | Every protected route shall validate the session ID against the server-side session store and return 401 if it is missing, unknown or expired. | QAS 2, 3 | C | Session-validation middleware + `login_required` decorator on all protected routes | Call each protected route with no cookie and with a random cookie; all return 401 |
-| SR-5 | A standard user shall only view, update or delete resources whose owner ID equals the user ID stored in their server-side session; all other attempts return 403 and change nothing. | QAS 2 | C | Resource handlers: ownership check before every read and write | As user2, view, edit and delete user1's resources; all return 403 and user1's data is unchanged |
-| SR-6 | Admin-only operations shall run only when the role looked up server-side from the session's user record is admin; otherwise they return 403. | QAS 2 | C | `admin_required` decorator on all admin routes | Call each admin route as anonymous (401), user1 (403) and admin (200) |
-| SR-7 | Logout shall delete the session record on the server and clear the session cookie. | QAS 3 | B | Logout handler | Copy the cookie, log out, replay it on a protected route; it returns 401 |
-| SR-8 | The system shall reject and delete any session idle for more than 15 minutes or older than 8 hours since login. | QAS 3 | B | Session-validation middleware: compares last-seen and created-at timestamps | Lower the timeouts to a few seconds in a test config, wait, replay the cookie; it returns 401 |
+| SR-1 | The system shall generate every session ID with a cryptographically secure random generator, with at least 128 bits of entropy. | QAS 1 | Session store: ID generator (e.g., `secrets.token_urlsafe(32)`) | Collect 200+ IDs; confirm 0 duplicates and at least 32 random bytes each |
+| SR-2 | On successful login, the system shall delete the pre-login session and issue a new session ID. | QAS 1 | Login handler: regenerate the session before storing the user ID | Set a cookie before login, log in, confirm the ID changed and the old ID gets 401 |
+| SR-3 | The session cookie shall be set with HttpOnly and SameSite=Strict, and the session ID shall never appear in a URL. | QAS 1 | Session cookie configuration | Check the Set-Cookie header; confirm `document.cookie` cannot read it; check no URL contains the ID |
+| SR-4 | Every protected route shall validate the session ID against the server-side session store and return 401 if it is missing, unknown or expired. | QAS 2, 3 | Session-validation middleware + `login_required` decorator on all protected routes | Call each protected route with no cookie and with a random cookie; all return 401 |
+| SR-5 | A standard user shall only view, update or delete resources whose owner ID equals the user ID stored in their server-side session; all other attempts return 403 and change nothing. | QAS 2 | Resource handlers: ownership check before every read and write | As user2, view, edit and delete user1's resources; all return 403 and user1's data is unchanged |
+| SR-6 | Admin-only operations shall run only when the role looked up server-side from the session's user record is admin; otherwise they return 403. | QAS 2 | `admin_required` decorator on all admin routes | Call each admin route as anonymous (401), user1 (403) and admin (200) |
+| SR-7 | Logout shall delete the session record on the server and clear the session cookie. | QAS 3 | Logout handler | Copy the cookie, log out, replay it on a protected route; it returns 401 |
+| SR-8 | The system shall reject and delete any session idle for more than 15 minutes or older than 8 hours since login. | QAS 3 | Session-validation middleware: compares last-seen and created-at timestamps | Lower the timeouts to a few seconds in a test config, wait, replay the cookie; it returns 401 |
 
 The Secure cookie flag is not required because grading runs over plain HTTP on localhost; it should be enabled in any HTTPS deployment.
 
 ---
-
-## Submission checklist
-
-- [ ] Team name and all member names filled in above
-- [ ] "Enforced in" column updated with real file/function names
-- [ ] Exported to PDF and committed to the repo (e.g. `docs/specification.pdf`)
-- [ ] PDF submitted on Canvas (one person)
-- [ ] Discussion post titled with the team name, containing the repo link (one person)
