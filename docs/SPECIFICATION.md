@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Team name | [TEAM NAME] |
+| Team name | Secure Notes |
 | Members | Jason Arthur, Kjell Falk, Soumyabrata Ghosh, Myla Vencill |
 | GitHub repository | https://github.com/Jason-Arthur/CS456-MP2-Secure-Notes |
 | Local URL | http://localhost:8000 |
