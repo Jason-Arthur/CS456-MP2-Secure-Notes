@@ -58,7 +58,7 @@ A session token that was valid earlier must stop working once the user logs out 
 Each requirement is atomic and has a pass/fail test. **Owner** is the teammate responsible for implementing it (see the team split). **Enforced in** names the planned component; replace it with real file and function names once the code exists.
 
 | ID | Requirement | From | Enforced in (planned) | Test |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- |
 | SR-1 | The system shall generate every session ID with a cryptographically secure random generator, with at least 128 bits of entropy. | QAS 1 | Session store: ID generator (e.g., `secrets.token_urlsafe(32)`) | Collect 200+ IDs; confirm 0 duplicates and at least 32 random bytes each |
 | SR-2 | On successful login, the system shall delete the pre-login session and issue a new session ID. | QAS 1 | Login handler: regenerate the session before storing the user ID | Set a cookie before login, log in, confirm the ID changed and the old ID gets 401 |
 | SR-3 | The session cookie shall be set with HttpOnly and SameSite=Strict, and the session ID shall never appear in a URL. | QAS 1 | Session cookie configuration | Check the Set-Cookie header; confirm `document.cookie` cannot read it; check no URL contains the ID |
