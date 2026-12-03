@@ -1,0 +1,19 @@
+{# Owner: Authorization & Features #}
+{% extends "base.html" %}
+{% block title %}{{ note.title }} · SecureNotes{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('notes.list_notes') }}">&larr; My notes</a></p>
+<h1>#{{ note.id }} {{ note.title }}</h1>
+<p class="body">{{ note.body }}</p>
+<h2>Edit</h2>
+<form method="post" action="{{ url_for('notes.edit_note', note_id=note.id) }}" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Title <input name="title" value="{{ note.title }}" maxlength="200" required></label>
+  <label>Body <textarea name="body" maxlength="5000" rows="4" required>{{ note.body }}</textarea></label>
+  <button type="submit">Save</button>
+</form>
+<form method="post" action="{{ url_for('notes.delete_note', note_id=note.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="danger">Delete note</button>
+</form>
+{% endblock %}

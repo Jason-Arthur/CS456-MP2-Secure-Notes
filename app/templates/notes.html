@@ -1,0 +1,18 @@
+{# Owner: Authorization & Features #}
+{% extends "base.html" %}
+{% block title %}My notes · SecureNotes{% endblock %}
+{% block content %}
+<h1>My notes</h1>
+{% if notes %}
+<ul class="list">
+  {% for n in notes %}<li><a href="{{ url_for('notes.view_note', note_id=n.id) }}">#{{ n.id }} {{ n.title }}</a></li>{% endfor %}
+</ul>
+{% else %}<p>No notes yet.</p>{% endif %}
+<h2>New note</h2>
+<form method="post" action="{{ url_for('notes.create_note') }}" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Title <input name="title" maxlength="200" required></label>
+  <label>Body <textarea name="body" maxlength="5000" rows="4" required></textarea></label>
+  <button type="submit">Create</button>
+</form>
+{% endblock %}
