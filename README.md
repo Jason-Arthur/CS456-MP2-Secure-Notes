@@ -18,27 +18,34 @@ Anyone who has not logged in is an anonymous visitor.
 
 ## Run it
 
-**TODO:** exact commands for each option, tested from a fresh clone.
+**TODO:** confirm both options from a fresh clone on macOS, Linux and Windows.
 
-### Option A: Docker (any OS, including Apple Silicon)
+**Requirement:** Python 3.10 or newer ([python.org/downloads](https://www.python.org/downloads/)). Nothing else needs to be installed: the database is SQLite, which comes with Python.
 
-```bash
-docker compose up --build
-```
-
-### Option B: macOS / Linux
+### macOS / Linux
 
 ```bash
 ./setup.sh
 ```
 
-### Option C: Windows
+### Windows
 
 ```bat
 setup.bat
 ```
 
-Each option should install dependencies, create and seed the database on first run, and serve the app at **http://localhost:8000**.
+Each script creates a virtual environment in `.venv`, installs `requirements.txt`, creates and seeds the database on first run, and serves the app at **http://localhost:8000**. Stop it with Ctrl+C.
+
+To reset the database to the seeded accounts and notes, run `./setup.sh --reset` (or `setup.bat --reset`).
+
+### Manual setup (any OS)
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python run.py
+```
 
 ## Roles and routes
 
