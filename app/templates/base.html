@@ -1,0 +1,16 @@
+{# Owner: Authorization & Features
+   Shared layout every page extends. TODO:
+   - <head>: charset, viewport, title block, link to static/style.css (no inline styles: the CSP blocks them)
+   - nav bar: if g.user -> "My notes", "Admin" (only when g.user.role == 'admin'), "username (role)",
+     and a POST logout form with a hidden csrf_token; else "Anonymous visitor" and a "Log in" link
+   - {% block content %} for the page body #}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}SecureNotes{% endblock %}</title>
+</head>
+<body>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

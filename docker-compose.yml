@@ -1,0 +1,4 @@
+# Owner: Platform, Integration & Testing
+# TODO: one service, built from the Dockerfile, mapping port 8000:8000,
+# so "docker compose up --build" serves http://localhost:8000
+services: {}
