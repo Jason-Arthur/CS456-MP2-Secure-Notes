@@ -1,5 +1,11 @@
-{# Owner: Authorization & Features
-   Home page. TODO: short description of the app; different text for anonymous visitors
-   (link to log in) and logged-in users (link to their notes). #}
+{# Owner: Authorization & Features #}
 {% extends "base.html" %}
-{% block content %}{% endblock %}
+{% block content %}
+<h1>SecureNotes</h1>
+<p>A small private-notes app for CS456 Mini Project 2. Every user can see and change only their own notes; the administrator can manage all notes and revoke sessions.</p>
+{% if g.user %}
+  <p>You are logged in as <strong>{{ g.user.username }}</strong>. <a href="{{ url_for('notes.list_notes') }}">Go to your notes</a>.</p>
+{% else %}
+  <p>You are browsing anonymously. <a href="{{ url_for('auth.login') }}">Log in</a> to see your notes.</p>
+{% endif %}
+{% endblock %}

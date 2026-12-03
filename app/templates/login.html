@@ -1,5 +1,13 @@
-{# Owner: Authentication & Session Lifecycle
-   Login page. TODO: show {{ error }} if set; a POST form to the login route with a hidden
-   csrf_token field, username and password inputs, and a submit button. #}
+{# Owner: Authentication & Session Lifecycle #}
 {% extends "base.html" %}
-{% block content %}{% endblock %}
+{% block title %}Log in · SecureNotes{% endblock %}
+{% block content %}
+<h1>Log in</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" action="{{ url_for('auth.login') }}" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Username <input name="username" autocomplete="username" required></label>
+  <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <button type="submit">Log in</button>
+</form>
+{% endblock %}

@@ -1,5 +1,8 @@
-{# Owner: Authorization & Features
-   Error page for 401/403/404/etc. TODO: show {{ code }} {{ name }} and {{ message }};
-   on 401 add a "Log in" link. #}
+{# Owner: Authorization & Features #}
 {% extends "base.html" %}
-{% block content %}{% endblock %}
+{% block title %}{{ code }} · SecureNotes{% endblock %}
+{% block content %}
+<h1>{{ code }} {{ name }}</h1>
+<p>{{ message }}</p>
+{% if code == 401 %}<p><a href="{{ url_for('auth.login') }}">Log in</a></p>{% endif %}
+{% endblock %}

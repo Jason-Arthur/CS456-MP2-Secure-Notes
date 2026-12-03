@@ -1,16 +1,30 @@
-{# Owner: Authorization & Features
-   Shared layout every page extends. TODO:
-   - <head>: charset, viewport, title block, link to static/style.css (no inline styles: the CSP blocks them)
-   - nav bar: if g.user -> "My notes", "Admin" (only when g.user.role == 'admin'), "username (role)",
-     and a POST logout form with a hidden csrf_token; else "Anonymous visitor" and a "Log in" link
-   - {% block content %} for the page body #}
+{# Owner: Authorization & Features #}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}SecureNotes{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <header>
+    <a class="brand" href="{{ url_for('index') }}">SecureNotes</a>
+    <nav>
+      {% if g.user %}
+        <a href="{{ url_for('notes.list_notes') }}">My notes</a>
+        {% if g.user.role == 'admin' %}<a href="{{ url_for('admin.dashboard') }}">Admin</a>{% endif %}
+        <span class="who">{{ g.user.username }} ({{ g.user.role }})</span>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Log out</button>
+        </form>
+      {% else %}
+        <span class="who">Anonymous visitor</span>
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+      {% endif %}
+    </nav>
+  </header>
   <main>{% block content %}{% endblock %}</main>
 </body>
 </html>
