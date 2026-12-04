@@ -9,10 +9,10 @@ A small private-notes web app that demonstrates the **Secure Session Management*
 ## Test accounts
 
 | Username | Password | Role |
-| --- | --- | --- |
-| `user1` | TODO | standard user |
-| `user2` | TODO | standard user |
-| `admin` | TODO | administrator |
+|---|---|---|
+| user1 | User1-Notes-Dev!26 | standard user |
+| user2 | User2-Notes-Dev!26 | standard user |
+| admin | Admin-Notes-Dev!26 | administrator |
 
 Anyone who has not logged in is an anonymous visitor.
 
