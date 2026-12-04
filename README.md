@@ -65,7 +65,19 @@ python run.py
 
 ## How sessions work
 
-**TODO:** describe the session token, where session state is stored, cookie flags, regeneration at login, logout and the timeouts (15 min idle, 8 h absolute).
+## How sessions work
+
+SecureNotes does not use Flask's built-in `session` (a signed client-side cookie). All session state lives on the server, in the `sessions` table. The browser only holds an opaque random token. The code is in `app/sessions.py`.
+
+- **Session token:** generated with `secrets.token_urlsafe(32)` (256 bits from the OS CSPRNG). The database stores only the SHA-256 hash of the token (`sessions.id_hash`), so a leaked database file cannot be replayed as live cookies.
+- **Where state is stored:** each `sessions` row holds the hashed ID, the `user_id` (NULL for an anonymous visitor), a per-session CSRF token, and `created_at` / `last_seen` timestamps. The user's role is never stored in the cookie or the session. It is looked up from the `users` table on every request.
+- **Every request:** the `before_request` hook (`load_session`) deletes expired sessions, hashes the cookie value, and looks it up. A valid session updates `last_seen` and sets `g.user`. A missing, unknown or expired cookie is treated as an anonymous visitor and gets a fresh anonymous session. The server never adopts a session ID supplied by the client.
+- **Login:** `regenerate_session()` deletes the pre-login session and issues a brand-new ID, so an ID planted before login (session fixation) is useless afterwards.
+- **Cookie:** named `sid`, with `HttpOnly` (not readable by JavaScript), `SameSite=Strict` and `Path=/`. It is a browser-session cookie with no fixed expiry, because the server enforces the lifetime. The `Secure` flag is off for plain-HTTP localhost; set `SESSION_COOKIE_SECURE=1` behind HTTPS. The token appears only in the `Set-Cookie` header, never in a URL or page.
+- **Logout:** `destroy_current_session()` deletes the row on the server and clears the cookie. A copied cookie is rejected afterwards.
+- **Timeouts:** a session is deleted if it has been idle for more than 15 minutes or is older than 8 hours since creation, even if it is in constant use. Override them with the `IDLE_TIMEOUT_SECONDS` and `ABSOLUTE_TIMEOUT_SECONDS` environment variables (the tests use this).
+- **CSRF:** every session has its own CSRF token, which is put in each form as a hidden field. `check_csrf()` rejects any POST with a missing or wrong token with a 400.
+- **Admin force-logout:** `revoke_user_sessions()` deletes every session for a given user.
 
 ## Security requirements → code
 
