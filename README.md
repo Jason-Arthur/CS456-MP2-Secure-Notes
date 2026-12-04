@@ -65,8 +65,6 @@ python run.py
 
 ## How sessions work
 
-## How sessions work
-
 SecureNotes does not use Flask's built-in `session` (a signed client-side cookie). All session state lives on the server, in the `sessions` table. The browser only holds an opaque random token. The code is in `app/sessions.py`.
 
 - **Session token:** generated with `secrets.token_urlsafe(32)` (256 bits from the OS CSPRNG). The database stores only the SHA-256 hash of the token (`sessions.id_hash`), so a leaked database file cannot be replayed as live cookies.
@@ -85,14 +83,14 @@ SecureNotes does not use Flask's built-in `session` (a signed client-side cookie
 
 | ID | Requirement (short) | Where it is enforced |
 | --- | --- | --- |
-| SR-1 | Session IDs from a CSPRNG, ≥128 bits | |
-| SR-2 | New session ID at login, old one destroyed | |
-| SR-3 | Cookie `HttpOnly` + `SameSite=Strict`, never in a URL | |
-| SR-4 | Every protected route validates the session server-side, 401 otherwise | |
-| SR-5 | Standard users act only on their own notes, 403 otherwise | |
-| SR-6 | Admin operations need role `admin` from the server side, 403 otherwise | |
-| SR-7 | Logout deletes the server-side session and clears the cookie | |
-| SR-8 | Reject sessions idle > 15 min or older than 8 h | |
+| SR-1 | Session IDs from a CSPRNG, ≥128 bits | `sessions.new_session_token()` (`secrets.token_urlsafe(32)`); only the SHA-256 hash is stored (`sessions._hash`) |
+| SR-2 | New session ID at login, old one destroyed | `auth.login` → `sessions.regenerate_session()`; `sessions.load_session()` never adopts unknown IDs |
+| SR-3 | Cookie `HttpOnly` + `SameSite=Strict`, never in a URL | `sessions.save_session_cookie()` |
+| SR-4 | Every protected route validates the session server-side, 401 otherwise | `sessions.load_session()` (before_request) sets `g.user`; `decorators.login_required` returns 401 |
+| SR-5 | Standard users act only on their own notes, 403 otherwise | `notes.get_owned_note()` (leave blank for the authorization teammate to confirm) |
+| SR-6 | Admin operations need role `admin` from the server side, 403 otherwise | `decorators.admin_required` (leave blank for the authorization teammate to confirm) |
+| SR-7 | Logout deletes the server-side session and clears the cookie | `auth.logout` → `sessions.destroy_current_session()` |
+| SR-8 | Reject sessions idle > 15 min or older than 8 h | `sessions._purge_expired()`, called from `sessions.load_session()` on every request |
 
 ## Tests
 
