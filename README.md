@@ -3,7 +3,7 @@
 A small private-notes web app that demonstrates the **Secure Session Management** tactic. Server-side sessions link authentication (login) to authorization (who may read, change or delete which notes).
 
 - **URL:** http://localhost:8000
-- **Spec document:** [docs/SPECIFICATION.md](docs/SPECIFICATION.md)
+- **Spec document:** [docs/specification.pdf](docs/specification.pdf) (PDF submitted on Canvas); also as Markdown in [docs/SPECIFICATION.md](docs/SPECIFICATION.md)
 - **Team:** Secure Notes – Jason Arthur, Kjell Falk, Soumyabrata Ghosh, Myla Vencill
 
 ## Test accounts
