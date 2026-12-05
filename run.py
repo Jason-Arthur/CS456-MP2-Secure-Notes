@@ -16,11 +16,8 @@ from app.db import init_db
 if __name__ == "__main__":
     app = create_app()
     if "--reset" in sys.argv:
-        try:
-            init_db(app.config["DATABASE"], reset=True)
-            print("Database reset and re-seeded.")
-        except NotImplementedError:
-            print("--reset skipped: app/db.py init_db() is not implemented yet.")
+        init_db(app.config["DATABASE"], reset=True)
+        print("Database reset and re-seeded.")
     host = os.environ.get("HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", "8000"))
     print(f"SecureNotes running at http://localhost:{port}  (Ctrl+C to stop)")

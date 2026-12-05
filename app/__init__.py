@@ -14,31 +14,6 @@ from .sessions import csrf_token, load_session, save_session_cookie
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-# ---------------------------------------------------------------------------
-# TEMPORARY: lets the app run while other parts are still stubs.
-# A stub that raises NotImplementedError is skipped (hooks) or shown as a
-# "501 Not implemented yet" page (routes) instead of crashing the server.
-# Remove this guard and call the functions directly once every part is done.
-# ---------------------------------------------------------------------------
-def _stub_guard(fn, fallback=None):
-    def wrapped(*args, **kwargs):
-        try:
-            return fn(*args, **kwargs)
-        except NotImplementedError:
-            return fallback(*args, **kwargs) if fallback else None
-    wrapped.__name__ = fn.__name__
-    return wrapped
-
-
-def _stub_name(err):
-    tb = err.__traceback__
-    while tb.tb_next is not None:
-        tb = tb.tb_next
-    code = tb.tb_frame.f_code
-    name = getattr(code, "co_qualname", code.co_name).replace(".<locals>.wrapped", "")
-    return f"{os.path.relpath(code.co_filename, BASE_DIR)} -> {name}()"
-
-
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config.update(
@@ -53,16 +28,12 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
-    _stub_guard(init_db)(app.config["DATABASE"])
+    init_db(app.config["DATABASE"])
 
-    def _anonymous():
-        from flask import g
-        g.session_row = None
-        g.user = None
-
-    app.before_request(_stub_guard(load_session, fallback=lambda: _anonymous()))
-    app.after_request(_stub_guard(save_session_cookie, fallback=lambda response: response))
-    app.teardown_appcontext(_stub_guard(close_db))
+    # SR-4 / SR-8: every request is checked against the server-side session store.
+    app.before_request(load_session)
+    app.after_request(save_session_cookie)
+    app.teardown_appcontext(close_db)
 
     @app.after_request
     def security_headers(response):
@@ -77,7 +48,7 @@ def create_app(test_config=None):
 
     @app.context_processor
     def inject_csrf():
-        return {"csrf_token": _stub_guard(csrf_token, fallback=lambda: "")}
+        return {"csrf_token": csrf_token}
 
     @app.errorhandler(HTTPException)
     def http_error(err):
@@ -88,10 +59,6 @@ def create_app(test_config=None):
         }
         message = messages.get(err.code, err.description)
         return render_template("error.html", code=err.code, name=err.name, message=message), err.code
-
-    @app.errorhandler(NotImplementedError)
-    def not_implemented(err):  # TEMPORARY, see _stub_guard above
-        return f"501 Not implemented yet: {_stub_name(err)}\n", 501, {"Content-Type": "text/plain; charset=utf-8"}
 
     @app.route("/")
     def index():
