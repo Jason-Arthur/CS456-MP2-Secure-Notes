@@ -114,7 +114,6 @@ def view_note(note_id):
     note = get_owned_note(note_id)
 
     return render_template("note.html", note=note)
-    raise NotImplementedError
 
 
 @bp.route("/notes/<int:note_id>/edit", methods=["POST"])
@@ -177,4 +176,3 @@ def me():
             "role": g.user["role"],
         }
     )
-    raise NotImplementedError
