@@ -1,10 +1,15 @@
-# SecureNotes – CS456 Mini Project 2, Part 1
+# SecureNotes – CS456 Mini Project 2
 
 A small private-notes web app that demonstrates the **Secure Session Management** tactic. Server-side sessions link authentication (login) to authorization (who may read, change or delete which notes).
 
 - **URL:** http://localhost:8000
 - **Spec document:** [docs/specification.pdf](docs/specification.pdf) (PDF submitted on Canvas); also as Markdown in [docs/SPECIFICATION.md](docs/SPECIFICATION.md)
 - **Team:** Secure Notes – Jason Arthur, Kjell Falk, Soumyabrata Ghosh, Myla Vencill
+
+This repository holds both parts of the project:
+
+- **Part 1 (blue team):** the SecureNotes app, its specification and our security tests. Everything from [Test accounts](#test-accounts) to [Tests](#tests) below is about Part 1.
+- **Part 2 (red team):** our security audit of Team CLB's app. See [Part 2 – Security audit of Team CLB](#part-2--security-audit-of-team-clb) and the [Audit Report](Audit%20Report/) directory.
 
 ## Test accounts
 
@@ -117,3 +122,68 @@ On Windows use `.venv\Scripts\python` instead of `.venv/bin/python`.
 | `tests/test_sessions_auth.py` | Unit-level checks of the session, login/logout and decorator code using throw-away probe routes |
 
 The timeout tests shorten the limits to a few seconds, so the full run takes about 20 seconds.
+
+`pytest.ini` limits this run to the `tests/` directory, so the Part 2 audit tests in `Audit Report/` are never collected here. They target a different app and are run separately (see below).
+
+## Part 2 – Security audit of Team CLB
+
+For Part 2 we audited Team CLB's application (Colin Hart, Liam Beebe, Brianna Miller): https://github.com/ColinRHart/CS456_MP2. We tested each of their stated requirements, then looked for weaknesses their specification did not cover. We did not modify their repository; their app was run unmodified from a local clone.
+
+### Documents
+
+| Document | Contents |
+| --- | --- |
+| [MP2_Part2_Audit_Report.pdf](Audit%20Report/MP2_Part2_Audit_Report.pdf) | The full Security Assessment & Audit Report: requirements compliance matrix, findings F1–F7 with reproduction steps and fixes, design-gap analysis and recommendations |
+| [Audit Report/README.md](Audit%20Report/README.md) | Overview of the evidence and how to reproduce it |
+| [test_task1_requirements.py](Audit%20Report/test_task1_requirements.py) | 12 checks of their requirements SR-1 to SR-4 (all pass) |
+| [test_task2_unspecified.py](Audit%20Report/test_task2_unspecified.py) | 9 checks for weaknesses F1–F7; each failing check confirms a weakness |
+| [conftest.py](Audit%20Report/conftest.py) | Test harness: login helper, database query helper, probe-note fixture |
+| [pytest_results.txt](Audit%20Report/pytest_results.txt) | Raw output of our run: 12 passed, 9 failed by design |
+| [CS456_MP2_audit_evidence.zip](Audit%20Report/CS456_MP2_audit_evidence.zip) | The test and evidence files in one archive |
+
+### Results in brief
+
+- **Their requirements (Task 1):** SR-1 to SR-4 all **pass**.
+- **Weaknesses found (Task 2):** F1 no CSRF protection (High), F2 plaintext passwords (High), F3 no login rate limiting (Medium), F4 sessions never expire (Medium), F5 logout leaves other sessions alive (Low–Medium), F6 403-vs-404 reveals which note IDs exist (Low), F7 session cookie missing HttpOnly/SameSite/Secure (Medium).
+
+### Running the audit tests
+
+These tests send real HTTP requests to **Team CLB's** app, not to ours, and read its database to confirm what changed. They are kept apart from our own tests: they need the target app running, and they use `requests`, which our `requirements-dev.txt` does not include.
+
+Both apps use port 8000, so **stop SecureNotes first** (Ctrl+C in its terminal).
+
+**1. Start the target app** in its own folder, outside this repository:
+
+```bash
+git clone https://github.com/ColinRHart/CS456_MP2
+cd CS456_MP2/App
+python3 -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python web_app.py                 # serves http://localhost:8000
+```
+
+**2. In a second terminal, run the audit suite** from this repository's `Audit Report` directory, with its own virtual environment:
+
+```bash
+cd "Audit Report"
+python3 -m venv .venv
+source .venv/bin/activate         # Windows: .venv\Scripts\activate
+pip install pytest requests
+TARGET_URL=http://localhost:8000 TARGET_DB=/path/to/CS456_MP2/App/app.db python -m pytest -v
+```
+
+On Windows (PowerShell), set the variables first, then run pytest:
+
+```powershell
+$env:TARGET_URL = "http://localhost:8000"
+$env:TARGET_DB = "C:\path\to\CS456_MP2\App\app.db"
+python -m pytest -v
+```
+
+- `TARGET_URL` is the running target app (default `http://localhost:8000`).
+- `TARGET_DB` is the path to the target's `app.db`. It is used only to read and confirm database state.
+
+**Expected result: 12 passed, 9 failed.** The 9 failures are intended: each one is a confirmed weakness (F1–F7). The tests create probe notes in the target's database, and the CSRF test deletes a note, so the target's data changes with each run.
+
+To run our own Part 1 tests again afterwards, go back to the repository root and use the commands in [Tests](#tests).
