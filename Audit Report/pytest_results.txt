@@ -1,0 +1,155 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /tmp/claude-0/s/113254809130/scratchpad/venv/bin/python
+rootdir: /tmp/claude-0/s/113254809130/scratchpad/mp2_tests
+collecting ... collected 21 items
+
+test_task1_requirements.py::test_sr1_session_id_changes_at_login PASSED  [  4%]
+test_task1_requirements.py::test_sr1_session_id_entropy_at_least_128_bits PASSED [  9%]
+test_task1_requirements.py::test_sr1_replayed_prelogin_cookie_is_rejected PASSED [ 14%]
+test_task1_requirements.py::test_sr1_fixation_with_valid_attacker_session PASSED [ 19%]
+test_task1_requirements.py::test_sr2_logout_invalidates_session PASSED   [ 23%]
+test_task1_requirements.py::test_sr3_cannot_view_other_users_note PASSED [ 28%]
+test_task1_requirements.py::test_sr3_cannot_update_other_users_note PASSED [ 33%]
+test_task1_requirements.py::test_sr3_cannot_delete_other_users_note PASSED [ 38%]
+test_task1_requirements.py::test_sr3_owner_id_tampering_in_body_ignored PASSED [ 42%]
+test_task1_requirements.py::test_sr4_anonymous_gets_401 PASSED           [ 47%]
+test_task1_requirements.py::test_sr4_standard_user_gets_403 PASSED       [ 52%]
+test_task1_requirements.py::test_sr4_admin_allowed PASSED                [ 57%]
+test_task2_unspecified.py::test_w1_csrf_admin_delete_from_foreign_origin_rejected FAILED [ 61%]
+test_task2_unspecified.py::test_w1_forms_carry_csrf_token FAILED         [ 66%]
+test_task2_unspecified.py::test_w2_cookie_httponly FAILED                [ 71%]
+test_task2_unspecified.py::test_w2_cookie_samesite FAILED                [ 76%]
+test_task2_unspecified.py::test_w3_login_rate_limited FAILED             [ 80%]
+test_task2_unspecified.py::test_w4_sessions_have_expiry FAILED           [ 85%]
+test_task2_unspecified.py::test_w5_logout_revokes_all_user_sessions FAILED [ 90%]
+test_task2_unspecified.py::test_w6_passwords_not_stored_in_plaintext FAILED [ 95%]
+test_task2_unspecified.py::test_w7_no_existence_oracle FAILED            [100%]
+
+=================================== FAILURES ===================================
+____________ test_w1_csrf_admin_delete_from_foreign_origin_rejected ____________
+
+    def test_w1_csrf_admin_delete_from_foreign_origin_rejected():
+        """A forged cross-site POST (no token, foreign Origin/Referer) through a
+        logged-in admin's browser must not delete a note."""
+        nid, _ = note_owned_by("user2")
+        admin, _ = login("admin")
+        r = admin.post(f"{BASE}/admin/notes/{nid}/delete",
+                       headers={"Origin": "https://evil.example",
+                                "Referer": "https://evil.example/csrf.html"},
+                       allow_redirects=False)
+        still_there = db_query("SELECT COUNT(*) FROM notes WHERE id = ?", (nid,))[0][0]
+>       assert r.status_code in (400, 403) and still_there == 1, \
+            f"forged request accepted ({r.status_code}); note deleted={not still_there}"
+E       AssertionError: forged request accepted (302); note deleted=True
+E       assert (302 in (400, 403))
+E        +  where 302 = <Response [302]>.status_code
+
+test_task2_unspecified.py:21: AssertionError
+________________________ test_w1_forms_carry_csrf_token ________________________
+
+    def test_w1_forms_carry_csrf_token():
+        s, _ = login("user1")
+        html = s.get(f"{BASE}/user_dashboard").text
+>       assert "csrf" in html.lower(), "no anti-CSRF token in forms"
+E       AssertionError: no anti-CSRF token in forms
+E       assert 'csrf' in '<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><title>secure notes</title>\n<style>body{font-family:sans-serif;max-width:700px;margin:2em auto}form.inline{display:inline}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 8px}.err{color:#b00}</style>\n</head>\n<body>\n\n<p>logged in as <b>user1</b> (user)\n<form class="inline" method="post" action="/logout"><button>log out</button></form></p>\n\n\n<h1>my notes</h1>\n<ul>\n\n  <li><a href="/notes/1">note #1</a>: user1&#39;s private note</li>\n\n  <li><a href="/notes/7">note #7</a>: spoof-owner</li>\n\n</ul>\n<form method="post" action="/notes">\n  <input name="content" placeholder="new note" required> <button>add</button>\n</form>\n\n</body>\n</html>'
+E        +  where '<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8"><title>secure notes</title>\n<style>body{font-family:sans-serif;max-width:700px;margin:2em auto}form.inline{display:inline}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 8px}.err{color:#b00}</style>\n</head>\n<body>\n\n<p>logged in as <b>user1</b> (user)\n<form class="inline" method="post" action="/logout"><button>log out</button></form></p>\n\n\n<h1>my notes</h1>\n<ul>\n\n  <li><a href="/notes/1">note #1</a>: user1&#39;s private note</li>\n\n  <li><a href="/notes/7">note #7</a>: spoof-owner</li>\n\n</ul>\n<form method="post" action="/notes">\n  <input name="content" placeholder="new note" required> <button>add</button>\n</form>\n\n</body>\n</html>' = <built-in method lower of str object at 0x2a62fc90>()
+E        +    where <built-in method lower of str object at 0x2a62fc90> = '<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="utf-8"><title>Secure Notes</title>\n<style>body{font-family:sans-serif;max-width:700px;margin:2em auto}form.inline{display:inline}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 8px}.err{color:#b00}</style>\n</head>\n<body>\n\n<p>Logged in as <b>user1</b> (user)\n<form class="inline" method="post" action="/logout"><button>Log out</button></form></p>\n\n\n<h1>My Notes</h1>\n<ul>\n\n  <li><a href="/notes/1">Note #1</a>: user1&#39;s private note</li>\n\n  <li><a href="/notes/7">Note #7</a>: spoof-owner</li>\n\n</ul>\n<form method="post" action="/notes">\n  <input name="content" placeholder="New note" required> <button>Add</button>\n</form>\n\n</body>\n</html>'.lower
+
+test_task2_unspecified.py:28: AssertionError
+___________________________ test_w2_cookie_httponly ____________________________
+
+    def test_w2_cookie_httponly():
+>       assert "httponly" in _set_cookie_header().lower()
+E       AssertionError: assert 'httponly' in 'sid=qmmeqjgqloanvi1aueu3z6e6d9xe7_qe0znlhfpxadu; path=/'
+E        +  where 'sid=qmmeqjgqloanvi1aueu3z6e6d9xe7_qe0znlhfpxadu; path=/' = <built-in method lower of str object at 0x7f4ccadf6310>()
+E        +    where <built-in method lower of str object at 0x7f4ccadf6310> = 'sid=QmmEqJGQlOaNvi1aueu3z6E6D9XE7_qe0ZnlHfpxadU; Path=/'.lower
+E        +      where 'sid=QmmEqJGQlOaNvi1aueu3z6E6D9XE7_qe0ZnlHfpxadU; Path=/' = _set_cookie_header()
+
+test_task2_unspecified.py:39: AssertionError
+___________________________ test_w2_cookie_samesite ____________________________
+
+    def test_w2_cookie_samesite():
+>       assert "samesite" in _set_cookie_header().lower()
+E       AssertionError: assert 'samesite' in 'sid=23doa-hfngknqb0q5mf8fx69hthkox2_zmdlfej6qrg; path=/'
+E        +  where 'sid=23doa-hfngknqb0q5mf8fx69hthkox2_zmdlfej6qrg; path=/' = <built-in method lower of str object at 0x7f4ccadf6070>()
+E        +    where <built-in method lower of str object at 0x7f4ccadf6070> = 'sid=23DOA-HfnGknQb0Q5mf8Fx69htHKOX2_zMDLfej6qrg; Path=/'.lower
+E        +      where 'sid=23DOA-HfnGknQb0Q5mf8Fx69htHKOX2_zMDLfej6qrg; Path=/' = _set_cookie_header()
+
+test_task2_unspecified.py:43: AssertionError
+__________________________ test_w3_login_rate_limited __________________________
+
+    def test_w3_login_rate_limited():
+        codes = []
+        for i in range(30):
+            r = requests.post(f"{BASE}/login", data={"username": "admin", "password": f"guess{i}"},
+                              allow_redirects=False)
+            codes.append(r.status_code)
+        # After many failures, expect 429 / lockout, or the correct password refused.
+        r = requests.post(f"{BASE}/login", data={"username": "admin", "password": "admin1"},
+                          allow_redirects=False)
+>       assert 429 in codes or r.status_code != 302, \
+            "30 wrong guesses then correct password logs straight in"
+E       AssertionError: 30 wrong guesses then correct password logs straight in
+E       assert (429 in [401, 401, 401, 401, 401, 401, ...] or 302 != 302)
+E        +  where 302 = <Response [302]>.status_code
+
+test_task2_unspecified.py:56: AssertionError
+_________________________ test_w4_sessions_have_expiry _________________________
+
+    def test_w4_sessions_have_expiry():
+        cols = [c[1] for c in db_query("PRAGMA table_info(sessions)")]
+>       assert any(k in " ".join(cols).lower() for k in ("expire", "created", "last")), \
+            f"sessions table has no timing columns: {cols}"
+E       AssertionError: sessions table has no timing columns: ['sid', 'user_id']
+E       assert False
+E        +  where False = any(<generator object test_w4_sessions_have_expiry.<locals>.<genexpr> at 0x7f4ccadc42e0>)
+
+test_task2_unspecified.py:63: AssertionError
+___________________ test_w5_logout_revokes_all_user_sessions ___________________
+
+    def test_w5_logout_revokes_all_user_sessions():
+        a, _ = login("user1")
+        b, _ = login("user1")          # second browser / shared computer
+        a.post(f"{BASE}/logout", allow_redirects=False)
+        r = b.get(f"{BASE}/user_dashboard", allow_redirects=False)
+>       assert r.status_code in (401, 302), "other session of the same user still valid"
+E       AssertionError: other session of the same user still valid
+E       assert 200 in (401, 302)
+E        +  where 200 = <Response [200]>.status_code
+
+test_task2_unspecified.py:73: AssertionError
+__________________ test_w6_passwords_not_stored_in_plaintext ___________________
+
+    def test_w6_passwords_not_stored_in_plaintext():
+        rows = dict(db_query("SELECT username, password FROM users"))
+>       assert rows.get("user1") != "password1", "passwords stored in plaintext"
+E       AssertionError: passwords stored in plaintext
+E       assert 'password1' != 'password1'
+E        +  where 'password1' = <built-in method get of dict object at 0x7f4ccad74f00>('user1')
+E        +    where <built-in method get of dict object at 0x7f4ccad74f00> = {'user1': 'password1', 'user2': 'password2', 'admin': 'admin1'}.get
+
+test_task2_unspecified.py:79: AssertionError
+_________________________ test_w7_no_existence_oracle __________________________
+
+    def test_w7_no_existence_oracle():
+        nid, _ = note_owned_by("user2")
+        s, _ = login("user1")
+        existing = s.get(f"{BASE}/notes/{nid}", allow_redirects=False).status_code
+        missing = s.get(f"{BASE}/notes/999999", allow_redirects=False).status_code
+>       assert existing == missing, f"existing={existing} vs missing={missing} reveals note IDs"
+E       AssertionError: existing=403 vs missing=404 reveals note IDs
+E       assert 403 == 404
+
+test_task2_unspecified.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED test_task2_unspecified.py::test_w1_csrf_admin_delete_from_foreign_origin_rejected
+FAILED test_task2_unspecified.py::test_w1_forms_carry_csrf_token - AssertionE...
+FAILED test_task2_unspecified.py::test_w2_cookie_httponly - AssertionError: a...
+FAILED test_task2_unspecified.py::test_w2_cookie_samesite - AssertionError: a...
+FAILED test_task2_unspecified.py::test_w3_login_rate_limited - AssertionError...
+FAILED test_task2_unspecified.py::test_w4_sessions_have_expiry - AssertionErr...
+FAILED test_task2_unspecified.py::test_w5_logout_revokes_all_user_sessions - ...
+FAILED test_task2_unspecified.py::test_w6_passwords_not_stored_in_plaintext
+FAILED test_task2_unspecified.py::test_w7_no_existence_oracle - AssertionErro...
+========================= 9 failed, 12 passed in 0.38s =========================
